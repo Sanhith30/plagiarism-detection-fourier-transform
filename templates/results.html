@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Plagiarism Detection System{% endblock %}
+
+{% block content %}
+<!-- Results Header -->
+<section class="py-5 bg-{{ analysis.status_class }}">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col">
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    <i class="fas fa-chart-line me-3"></i>
+                    Analysis Complete
+                </h1>
+                <p class="lead text-white">
+                    Fourier Transform analysis results for your documents
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Results -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Alert Box -->
+                <div class="alert alert-{{ analysis.alert_type }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            {% if analysis.alert_type == 'danger' %}
+                                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            {% elif analysis.alert_type == 'warning' %}
+                                <i class="fas fa-exclamation-circle fa-2x"></i>
+                            {% else %}
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h4 class="alert-heading mb-1">{{ analysis.status }}</h4>
+                            <p class="mb-0">
+                                Similarity between documents: <strong>{{ analysis.similarity_percentage }}%</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Detailed Results Card -->
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-microscope me-2"></i>
+                            Detailed Analysis Results
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Document Information -->
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-file-alt me-2"></i>Document Information</h5>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Document 1:</strong></td>
+                                        <td>{{ analysis.file1_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Document 2:</strong></td>
+                                        <td>{{ analysis.file2_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Words in Doc 1:</strong></td>
+                                        <td>{{ analysis.file1_words }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Words in Doc 2:</strong></td>
+                                        <td>{{ analysis.file2_words }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Vocabulary Size:</strong></td>
+                                        <td>{{ analysis.vocabulary_size }} unique words</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- Similarity Visualization -->
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-chart-pie me-2"></i>Similarity Analysis</h5>
+                                <div class="text-center mb-3">
+                                    <div class="position-relative d-inline-block">
+                                        <svg width="200" height="200" viewBox="0 0 200 200">
+                                            <!-- Background circle -->
+                                            <circle cx="100" cy="100" r="80" fill="none" stroke="#e9ecef" stroke-width="20"/>
+                                            <!-- Progress circle -->
+                                            <circle cx="100" cy="100" r="80" fill="none" 
+                                                    stroke="{% if analysis.similarity_percentage > 85 %}#dc3545{% elif analysis.similarity_percentage >= 60 %}#ffc107{% else %}#28a745{% endif %}" 
+                                                    stroke-width="20" 
+                                                    stroke-dasharray="{{ (analysis.similarity_percentage / 100) * 502.65 }} 502.65"
+                                                    stroke-dashoffset="125.66"
+                                                    transform="rotate(-90 100 100)"/>
+                                        </svg>
+                                        <div class="position-absolute top-50 start-50 translate-middle">
+                                            <h2 class="mb-0">{{ analysis.similarity_percentage }}%</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <span class="badge bg-{{ analysis.status_class }} fs-6">
+                                        {{ analysis.classification }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mathematical Explanation -->
+                <div class="card shadow-lg mt-4">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-calculator me-2"></i>
+                            Mathematical Process Explanation
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-cogs me-2"></i>Processing Steps:</h6>
+                                <ol class="list-group list-group-numbered">
+                                    <li class="list-group-item">
+                                        <strong>Text Preprocessing:</strong> Converted to lowercase, removed punctuation
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Signal Generation:</strong> Created word frequency vectors of length {{ analysis.vocabulary_size }}
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Fourier Transform:</strong> Applied DFT to obtain frequency domain representation
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Magnitude Extraction:</strong> Computed |X(k)| for each document
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Similarity Calculation:</strong> Used cosine similarity on magnitude spectra
+                                    </li>
+                                </ol>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-info-circle me-2"></i>Why This Works:</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        <strong>Frequency Domain:</strong> Captures word usage patterns
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        <strong>Order Invariant:</strong> Magnitude spectra ignore word order
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        <strong>Paraphrase Robust:</strong> Similar content has similar frequency patterns
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check text-success me-2"></i>
+                                        <strong>Mathematical Rigor:</strong> Based on signal processing theory
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interpretation Guide -->
+                <div class="card shadow-lg mt-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            Result Interpretation
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if analysis.similarity_percentage > 85 %}
+                            <div class="alert alert-danger">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>High Plagiarism Detected ({{ analysis.similarity_percentage }}%)</h6>
+                                <p class="mb-0">
+                                    The documents show very high similarity, indicating potential plagiarism. This could be due to:
+                                    direct copying, extensive paraphrasing of the same source, or substantial content overlap.
+                                    Further investigation is recommended.
+                                </p>
+                            </div>
+                        {% elif analysis.similarity_percentage >= 60 %}
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-circle me-2"></i>Moderate Similarity ({{ analysis.similarity_percentage }}%)</h6>
+                                <p class="mb-0">
+                                    The documents show moderate similarity. This could indicate partial plagiarism, 
+                                    similar topic coverage, or common source material. Manual review is suggested to 
+                                    determine if this represents legitimate similarity or potential plagiarism.
+                                </p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle me-2"></i>Low Similarity ({{ analysis.similarity_percentage }}%)</h6>
+                                <p class="mb-0">
+                                    The documents show low similarity, indicating they are likely original works or 
+                                    cover different topics. This level of similarity is typical for unrelated documents 
+                                    and suggests no significant plagiarism concerns.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="fas fa-upload me-2"></i>
+                        Analyze New Documents
+                    </a>
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-info btn-lg">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Learn More About the Method
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add some animation to the progress circle
+    document.addEventListener('DOMContentLoaded', function() {
+        const circle = document.querySelector('circle[stroke-dasharray]');
+        if (circle) {
+            circle.style.transition = 'stroke-dasharray 2s ease-in-out';
+        }
+    });
+</script>
+{% endblock %}
